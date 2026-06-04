@@ -1,0 +1,34 @@
+# Secrets — NEVER commit
+.env
+*.key
+*.pem
+secrets.*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Data cache & run artifacts
+data/cache/
+data/*.parquet
+data/*.csv
+data/*.db
+data/*.db-wal
+data/*.db-shm
+runs/
+*.log
+
+# Reports: ignore generated analysis output, but KEEP the per-pair strategy
+# selections — the agent loads reports/selection_<BASE>.json at runtime.
+reports/*
+!reports/selection.json
+!reports/selection_*.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,29 @@
+# Tradewind — two services sharing the SQLite DB (WAL) via a bind-mounted volume:
+#   signals : runs the agent loop, publishes signals to Telegram + writes the DB
+#   web     : serves the dashboard (read-only over the same DB) on :8000
+#
+#   cp .env.example .env   # fill TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
+#   docker compose up -d   # then open http://localhost:8000
+services:
+  signals:
+    build: .
+    image: tradewind
+    command: ["python", "-m", "tradewind", "signal"]
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+    restart: unless-stopped
+
+  web:
+    image: tradewind
+    build: .
+    command: ["python", "-m", "tradewind", "web"]
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - signals
+    restart: unless-stopped

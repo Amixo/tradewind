@@ -1,0 +1,214 @@
+[
+  {
+    "strategy": "adx_di_trend",
+    "deploy_params": {
+      "adx_min": 15.0,
+      "period": 20
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 1.5,
+      "reward_risk": 1.8,
+      "use_trailing": true
+    },
+    "oos_score": 0.5894757828115094,
+    "oos_return_mean": 0.08686557006097836,
+    "n_folds": 8,
+    "full_sample_metrics": {
+      "n_trades": 94,
+      "total_return": 1.4126604410793933,
+      "final_equity": 2412.6604410793934,
+      "cagr": 0.17437164605035704,
+      "win_rate": 0.44680851063829785,
+      "profit_factor": 1.73723977315162,
+      "expectancy": 15.0283025646744,
+      "expectancy_r": 0.010171840684061777,
+      "avg_win": 79.25734138833809,
+      "avg_loss": -36.84899802366935,
+      "payoff": 2.1508682905686727,
+      "max_drawdown": 0.11906755268395819,
+      "max_dd_duration_bars": 1887,
+      "sharpe": 1.0777200814409478,
+      "sortino": 0.4313608991719992,
+      "calmar": 1.464476611131774,
+      "exposure": 0.0715,
+      "avg_bars_held": 9.127659574468085,
+      "total_fees": 212.88183882719932,
+      "total_funding": -80.512483882248,
+      "exit_reasons": {
+        "target": 33,
+        "signal": 41,
+        "stop": 20
+      }
+    }
+  },
+  {
+    "strategy": "supertrend",
+    "deploy_params": {
+      "multiplier": 2.0,
+      "period": 7
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 2.2,
+      "reward_risk": 1.8,
+      "use_trailing": false
+    },
+    "oos_score": 0.30948685802052933,
+    "oos_return_mean": 0.029755003328195487,
+    "n_folds": 8,
+    "full_sample_metrics": {
+      "n_trades": 114,
+      "total_return": 1.3172869782801655,
+      "final_equity": 2317.2869782801654,
+      "cagr": 0.1657591082945289,
+      "win_rate": 0.4298245614035088,
+      "profit_factor": 1.631696842366189,
+      "expectancy": 11.555148932282153,
+      "expectancy_r": 0.008008432663057785,
+      "avg_win": 69.44085920148365,
+      "avg_loss": -32.0817711168082,
+      "payoff": 2.164495811302088,
+      "max_drawdown": 0.141611660183952,
+      "max_dd_duration_bars": 2098,
+      "sharpe": 1.028529368945825,
+      "sortino": 0.5357343668436917,
+      "calmar": 1.1705187841114892,
+      "exposure": 0.1255,
+      "avg_bars_held": 13.210526315789474,
+      "total_fees": 194.20377090507583,
+      "total_funding": -108.42331845188804,
+      "exit_reasons": {
+        "target": 32,
+        "signal": 65,
+        "stop": 17
+      }
+    }
+  },
+  {
+    "strategy": "vol_breakout",
+    "deploy_params": {
+      "atr_period": 10,
+      "k": 1.0
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 2.2,
+      "reward_risk": 1.8,
+      "use_trailing": true
+    },
+    "oos_score": 0.2077372320892118,
+    "oos_return_mean": 0.02676197151779569,
+    "n_folds": 8,
+    "full_sample_metrics": {
+      "n_trades": 134,
+      "total_return": 0.8555110699874227,
+      "final_equity": 1855.5110699874226,
+      "cagr": 0.11942395888774415,
+      "win_rate": 0.4253731343283582,
+      "profit_factor": 1.3776312906393025,
+      "expectancy": 6.384410970055395,
+      "expectancy_r": 0.005113526868497002,
+      "avg_win": 54.75399392827017,
+      "avg_loss": -29.42164394706463,
+      "payoff": 1.8610106908636193,
+      "max_drawdown": 0.22877690500786796,
+      "max_dd_duration_bars": 2169,
+      "sharpe": 0.8337284812732881,
+      "sortino": 0.44315359072989435,
+      "calmar": 0.5220105538346932,
+      "exposure": 0.11858333333333333,
+      "avg_bars_held": 10.619402985074627,
+      "total_fees": 193.8492120325041,
+      "total_funding": -85.27429200084804,
+      "exit_reasons": {
+        "target": 30,
+        "signal": 72,
+        "stop": 32
+      }
+    }
+  },
+  {
+    "strategy": "turtle",
+    "deploy_params": {
+      "entry_period": 70,
+      "exit_period": 15
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 2.2,
+      "reward_risk": 1.8,
+      "use_trailing": false
+    },
+    "oos_score": 0.13089995918220756,
+    "oos_return_mean": 0.023794047629755094,
+    "n_folds": 8,
+    "full_sample_metrics": {
+      "n_trades": 61,
+      "total_return": 0.6195594913608011,
+      "final_equity": 1619.559491360801,
+      "cagr": 0.09198063132899859,
+      "win_rate": 0.4918032786885246,
+      "profit_factor": 1.4756631853562194,
+      "expectancy": 10.156712973127892,
+      "expectancy_r": 0.008713510189010568,
+      "avg_win": 64.06922381814347,
+      "avg_loss": -42.01668461882264,
+      "payoff": 1.5248519582014268,
+      "max_drawdown": 0.18001658161720313,
+      "max_dd_duration_bars": 3119,
+      "sharpe": 0.7633621581014968,
+      "sortino": 0.29895456638001194,
+      "calmar": 0.5109564380274207,
+      "exposure": 0.0725,
+      "avg_bars_held": 14.262295081967213,
+      "total_fees": 75.36136578952772,
+      "total_funding": -43.615159420383975,
+      "exit_reasons": {
+        "target": 23,
+        "signal": 17,
+        "stop": 21
+      }
+    }
+  },
+  {
+    "strategy": "ma_cross",
+    "deploy_params": {
+      "adx_min": 0.0,
+      "ma": "ema",
+      "medium": 13,
+      "slow": 50
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 2.2,
+      "reward_risk": 2.6,
+      "use_trailing": false
+    },
+    "oos_score": 0.19783818486755003,
+    "oos_return_mean": 0.012020820745108102,
+    "n_folds": 8,
+    "full_sample_metrics": {
+      "n_trades": 119,
+      "total_return": 0.8008823395006459,
+      "final_equity": 1800.882339500646,
+      "cagr": 0.11333554388880818,
+      "win_rate": 0.3949579831932773,
+      "profit_factor": 1.3841075651613308,
+      "expectancy": 6.730103693282734,
+      "expectancy_r": 0.005635847585217566,
+      "avg_win": 61.402752629005484,
+      "avg_loss": -28.958986584202957,
+      "payoff": 2.1203349934386346,
+      "max_drawdown": 0.2177238044087385,
+      "max_dd_duration_bars": 3119,
+      "sharpe": 0.7043063392761509,
+      "sortino": 0.42571381602157493,
+      "calmar": 0.5205473246096712,
+      "exposure": 0.17766666666666667,
+      "avg_bars_held": 17.915966386554622,
+      "total_fees": 157.9692385655125,
+      "total_funding": -112.33111087628407,
+      "exit_reasons": {
+        "signal": 77,
+        "target": 22,
+        "stop": 20
+      }
+    }
+  }
+]

@@ -1,0 +1,163 @@
+# ============================================================================
+#  Tradewind configuration  —  4h SWING mode (moderate risk profile)
+#  Pivoted from 5m scalping (≈breakeven after costs) to 4h trend-following swing,
+#  which is robustly profitable out-of-sample (see README "Swing pivot").
+#  Secrets live in .env, NOT here.
+# ============================================================================
+
+exchange:
+  name: hyperliquid
+  symbol: "BTC/USDC:USDC"      # BTC perpetual on Hyperliquid
+  # Authoritative contract specs (from ccxt market metadata):
+  tick_size: 1.0               # price increment ($)
+  size_step: 0.00001           # BTC amount increment (szDecimals = 5)
+  min_notional: 10.0           # min order cost ($)
+  max_leverage: 40             # exchange hard cap for BTC
+
+data:
+  # Timeframes used for multi-timeframe analysis. First = execution TF.
+  timeframes: ["1h", "4h", "1d"]
+  primary_timeframe: "4h"      # the TF strategies trade on (swing)
+  context_timeframes: ["1d"]   # higher TF used as trend filter / AI context
+  history_bars: 600            # bars per TF kept live (ample for EMA200 + meta-filter; faster cold start)
+  backtest_bars: 5000          # bars to pull for backtests
+  cache_dir: "data/cache"
+
+# ---------------------------------------------------------------------------
+# Risk management  (MODERATE)
+# ---------------------------------------------------------------------------
+risk:
+  account_equity: 1000.0       # starting/assumed equity in USDC (paper). Live reads real balance.
+  # Risk-budget sizing (the genuine return lever — leverage, Sharpe-preserving).
+  # adx_di_trend + meta-filter, held-out (unseen 1.6y) / full-5.5y maxDD:
+  #   2% -> +18% / +66%  (DD 6.7%)    3% -> +25% / +105% (DD 9.5%)
+  #   4% -> +32% / +146% (DD 12%)     5% -> +37% / +188% (DD 14.3% — near kill-switch)
+  # 4% chosen: aggressive but comfortably inside the 15% kill-switch. Dial 1-5%.
+  risk_per_trade_pct: 4.0      # % of equity risked to the stop on each trade
+  dd_risk_sensitivity: 3.0     # cut risk as drawdown deepens (anti-martingale): caps DD
+  dd_risk_floor: 0.4           # never size below 40% of base risk
+  target_atr_pct: 0.0          # 0 = vol-targeting off
+  max_leverage: 4              # swing holds overnight -> lower leverage cap
+  default_leverage: 2
+  atr_stop_mult: 1.5           # adx_di_trend's OWN optimized stop (don't widen it — that crippled it)
+  reward_risk: 1.8             # adx_di_trend's optimized RR; trailing lets winners run further
+  use_trailing_stop: true
+  trailing_atr_mult: 2.5       # wide trail so 4h winners aren't cut early
+  daily_max_drawdown_pct: 8.0  # halt new entries for the day past this loss
+  kill_switch_drawdown_pct: 15.0  # hard stop everything (close + disable) past this total DD
+  max_concurrent_positions: 1  # one BTC swing position at a time
+  max_trades_per_day: 6        # swing: a handful of trades, not dozens
+  cooldown_losses: 3           # N consecutive losses -> cooldown
+  cooldown_minutes: 60
+  min_rr_to_enter: 1.2         # skip signals whose modeled RR is below this
+  max_position_notional_pct: 500.0  # hard cap on notional as % of EQUITY (500%=5x; binds if set below leverage)
+
+# ---------------------------------------------------------------------------
+# Backtesting
+# ---------------------------------------------------------------------------
+backtest:
+  initial_equity: 1000.0
+  fee_taker: 0.00045           # 0.045%
+  fee_maker: 0.00015           # 0.015%
+  slippage_bps: 1.5            # modeled slippage per side, in basis points
+  funding_enabled: true        # apply hourly funding to open positions
+  avg_funding_hourly: 0.00001  # constant funding-rate approximation (~1e-5/hr) used when enabled
+  leverage: 3
+  allow_short: true
+  # Walk-forward / selection
+  walkforward_train_bars: 2000
+  walkforward_test_bars: 500
+  walkforward_step_bars: 500
+  selection_metric: "robust"   # robust = blend of Sharpe, profit factor, DD-penalty
+  min_trades: 20               # ignore param sets with fewer trades (overfit guard)
+
+# ---------------------------------------------------------------------------
+# AI analyst
+# ---------------------------------------------------------------------------
+ai:
+  enabled: true
+  model: "claude-opus-4-7"     # overridable via TRADEWIND_AI_MODEL
+  max_tokens: 3000             # generous: proxy returns extended-thinking blocks first
+  # ADVISE (non-binding): the AI logs its read but does NOT block trades. Tested:
+  # a binding veto HURT the systematic swing edge (held-out +12.8% -> -3%) because
+  # discretionary filtering removes winners from an already-optimized strategy.
+  # Use 'confirm' only for noisier/discretionary setups, not this systematic core.
+  role: "advise"               # confirm = AI can veto; advise = logs only; lead = AI directs
+  min_confidence: 0.52         # threshold used when role=confirm/lead
+  cache_minutes: 0             # 0 = call fresh each decision bar
+  timeout_seconds: 90
+
+# ---------------------------------------------------------------------------
+# Strategies — enabled set + default params. Optimizer overrides params.
+# ---------------------------------------------------------------------------
+strategies:
+  # adx_di_trend is the robust edge (88% of OOS folds positive over 5.5y incl. the
+  # 2022 bear). ensemble:best below trades it SOLO with its own optimized exits.
+  # (Bigger ensembles OVERFIT and diluted it — held-out validated.) supertrend is
+  # kept as a documented secondary (switch ensemble:vote min_votes:2 to require both).
+  enabled:
+    - adx_di_trend
+    - supertrend
+  params:
+    ema_trend:        { fast: 9, slow: 21, trend_ema: 200, atr_period: 14 }
+    rsi_reversion:    { period: 14, oversold: 30, overbought: 70, exit_mid: 50 }
+    macd_momentum:    { fast: 12, slow: 26, signal: 9 }
+    bollinger_breakout: { period: 20, std: 2.0, squeeze_lookback: 50 }
+    supertrend:       { period: 10, multiplier: 3.0 }
+    vwap_reversion:   { period: 20, band_std: 2.0 }
+    donchian_breakout: { period: 20, exit_period: 10 }
+    stoch_rsi:        { rsi_period: 14, stoch_period: 14, k: 3, d: 3, oversold: 20, overbought: 80 }
+
+# ---------------------------------------------------------------------------
+# Signal combination / filtering
+# ---------------------------------------------------------------------------
+signals:
+  use_confluence: true       # only trade signals aligned with higher-TF trend (cuts drawdown ~half)
+  confluence_min: 0.0        # require |confluence| strictly greater than this
+  ensemble: best             # best = trade the single most-robust strategy (adx_di_trend) with its own exits
+  min_votes: 2               # for ensemble=vote: net agreeing strategies required
+  adx_min: 0.0               # extra regime filter OFF on 4h (it over-filtered the trend edge)
+  atr_pct_min: 0.0
+  atr_pct_max: 1.0
+  # Meta-labeling "avoid losing trades" filter (learned on 2021-24, OOS-validated):
+  # skip OVER-EXTENDED entries where EMA50 is stretched too far below EMA200. Lifted
+  # held-out adx_di_trend from +12.8% to +25.3% AND cut drawdown 8.6%->6.4% (Sharpe 0.58->1.06).
+  meta_filter: true
+  meta_ema50_200_min: -0.0514   # skip entries when EMA50/EMA200-1 is below this (stretched downtrend)
+  meta_ema50_200_max: 1.0       # high-side cap off by default
+
+# ---------------------------------------------------------------------------
+# Execution — this bot PUBLISHES signals, it does NOT place orders.
+# ---------------------------------------------------------------------------
+execution:
+  mode: signal                 # signal = Telegram + DB ; paper = DB-only (no Telegram)
+  starting_equity: 10000.0     # the (notional) WALLET used to size signals & track PnL
+  shared_wallet: true          # all pairs share ONE wallet, sizing off combined equity
+  portfolio_leverage: 4.0      # cap on total open notional vs equity (so pairs can't all max out)
+  post_only: false             # backtest cost-model only
+
+# ---------------------------------------------------------------------------
+# Notifications (Telegram). Token + chat id come from .env (never commit them).
+# ---------------------------------------------------------------------------
+notify:
+  telegram_enabled: true
+  include_ai_note: false       # attach the AI analyst's advisory read to each signal
+
+# ---------------------------------------------------------------------------
+# Storage (SQLite) + Web dashboard
+# ---------------------------------------------------------------------------
+storage:
+  db_path: "data/tradewind.db"
+
+web:
+  host: "0.0.0.0"
+  port: 8000
+
+# ---------------------------------------------------------------------------
+# Agent loop
+# ---------------------------------------------------------------------------
+agent:
+  poll_seconds: 300            # 4h bars: re-evaluate every ~5 min (decisions act on closed bars)
+  decide_on_closed_bar_only: true
+  log_dir: "runs"
+  state_file: "runs/state.json"

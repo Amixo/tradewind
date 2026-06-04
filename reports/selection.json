@@ -1,0 +1,86 @@
+[
+  {
+    "strategy": "adx_di_trend",
+    "deploy_params": {
+      "adx_min": 20.0,
+      "period": 14
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 1.5,
+      "reward_risk": 1.8,
+      "use_trailing": true
+    },
+    "oos_score": 0.6142717378562859,
+    "oos_return_mean": 0.05614289825993664,
+    "n_folds": 8,
+    "full_sample_metrics": {
+      "n_trades": 98,
+      "total_return": 0.7417332258982965,
+      "final_equity": 1741.7332258982965,
+      "cagr": 0.10657065413074807,
+      "win_rate": 0.42857142857142855,
+      "profit_factor": 1.5735228851303937,
+      "expectancy": 7.568706386717311,
+      "expectancy_r": 0.006100256781432622,
+      "avg_win": 48.45300924848704,
+      "avg_loss": -23.09452075960999,
+      "payoff": 2.0980305135071915,
+      "max_drawdown": 0.10363531580762797,
+      "max_dd_duration_bars": 2585,
+      "sharpe": 0.8698375848792917,
+      "sortino": 0.3507803108585446,
+      "calmar": 1.0283237263305955,
+      "exposure": 0.07141666666666667,
+      "avg_bars_held": 8.744897959183673,
+      "total_fees": 124.47123414973976,
+      "total_funding": -47.02692996048803,
+      "exit_reasons": {
+        "target": 31,
+        "signal": 47,
+        "stop": 20
+      }
+    }
+  },
+  {
+    "strategy": "supertrend",
+    "deploy_params": {
+      "multiplier": 2.0,
+      "period": 7
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 2.2,
+      "reward_risk": 1.8,
+      "use_trailing": false
+    },
+    "oos_score": 0.29254820995115327,
+    "oos_return_mean": 0.017910295353481806,
+    "n_folds": 8,
+    "full_sample_metrics": {
+      "n_trades": 126,
+      "total_return": 1.0206981636382477,
+      "final_equity": 2020.698163638248,
+      "cagr": 0.13698311207327651,
+      "win_rate": 0.40476190476190477,
+      "profit_factor": 1.6530349541750875,
+      "expectancy": 8.10077907649403,
+      "expectancy_r": 0.0059503596116592125,
+      "avg_win": 50.66088433101752,
+      "avg_loss": -20.840092496581942,
+      "payoff": 2.4309337561398343,
+      "max_drawdown": 0.11347570656822614,
+      "max_dd_duration_bars": 2483,
+      "sharpe": 1.0440880803080592,
+      "sortino": 0.5863416595274954,
+      "calmar": 1.2071580448006884,
+      "exposure": 0.14608333333333334,
+      "avg_bars_held": 13.912698412698413,
+      "total_fees": 144.43001222384524,
+      "total_funding": -81.99122072013999,
+      "exit_reasons": {
+        "target": 34,
+        "signal": 75,
+        "stop": 17
+      }
+    }
+  }
+]

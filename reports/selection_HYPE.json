@@ -1,0 +1,179 @@
+[
+  {
+    "strategy": "macd_momentum",
+    "deploy_params": {
+      "fast": 12,
+      "require_zero_side": false,
+      "signal": 9,
+      "slow": 26
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 1.5,
+      "reward_risk": 1.8,
+      "use_trailing": true
+    },
+    "oos_score": 0.13530610823401637,
+    "oos_return_mean": 0.0125422729704677,
+    "n_folds": 4,
+    "full_sample_metrics": {
+      "n_trades": 22,
+      "total_return": 0.10094048282199486,
+      "final_equity": 1100.940482821995,
+      "cagr": 0.06650213255440618,
+      "win_rate": 0.36363636363636365,
+      "profit_factor": 1.3009473056563754,
+      "expectancy": 4.588203764636129,
+      "expectancy_r": 0.005112966225063639,
+      "avg_win": 54.54370528111168,
+      "avg_loss": -23.95779710192133,
+      "payoff": 2.276657784898657,
+      "max_drawdown": 0.11295498171966134,
+      "max_dd_duration_bars": 1168,
+      "sharpe": 0.5402262894474754,
+      "sortino": 0.20363064058061986,
+      "calmar": 0.5887490001942126,
+      "exposure": 0.03943748089269337,
+      "avg_bars_held": 5.863636363636363,
+      "total_fees": 11.89239223652513,
+      "total_funding": -3.2024017682144006,
+      "exit_reasons": {
+        "target": 7,
+        "signal": 12,
+        "stop": 3
+      }
+    }
+  },
+  {
+    "strategy": "stoch_rsi",
+    "deploy_params": {
+      "d": 3,
+      "k": 3,
+      "overbought": 75.0,
+      "oversold": 15.0,
+      "rsi_period": 21,
+      "stoch_period": 14
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 2.2,
+      "reward_risk": 1.8,
+      "use_trailing": true
+    },
+    "oos_score": 0.14200767654666208,
+    "oos_return_mean": 0.012135299401942856,
+    "n_folds": 4,
+    "full_sample_metrics": {
+      "n_trades": 13,
+      "total_return": 0.08378908419033215,
+      "final_equity": 1083.7890841903322,
+      "cagr": 0.05534929646001285,
+      "win_rate": 0.6923076923076923,
+      "profit_factor": 2.36701593910795,
+      "expectancy": 6.445314168487084,
+      "expectancy_r": 0.006335832430258712,
+      "avg_win": 16.120278413074352,
+      "avg_loss": -15.323355381834265,
+      "payoff": 1.0520070840479778,
+      "max_drawdown": 0.03922591553943855,
+      "max_dd_duration_bars": 943,
+      "sharpe": 0.7399212663371493,
+      "sortino": 0.22738472616893743,
+      "calmar": 1.411038995491731,
+      "exposure": 0.027514521553041883,
+      "avg_bars_held": 6.923076923076923,
+      "total_fees": 5.761622327151422,
+      "total_funding": -1.5921666854804002,
+      "exit_reasons": {
+        "signal": 13
+      }
+    }
+  },
+  {
+    "strategy": "keltner_squeeze",
+    "deploy_params": {
+      "bb_period": 20,
+      "bb_std": 2.0,
+      "kc_atr": 10,
+      "kc_mult": 1.5,
+      "mom_ema": 12
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 2.2,
+      "reward_risk": 1.8,
+      "use_trailing": true
+    },
+    "oos_score": -0.04222632534534683,
+    "oos_return_mean": 0.007293106654709086,
+    "n_folds": 4,
+    "full_sample_metrics": {
+      "n_trades": 7,
+      "total_return": -0.001684150026182163,
+      "final_equity": 998.3158499738179,
+      "cagr": -0.0011278861921742989,
+      "win_rate": 0.2857142857142857,
+      "profit_factor": 0.976380164337989,
+      "expectancy": -0.2405928608831282,
+      "expectancy_r": 0.00018163014562510904,
+      "avg_win": 34.809105001057475,
+      "avg_loss": -14.260472005659372,
+      "payoff": 2.4409504108449727,
+      "max_drawdown": 0.06528598973617172,
+      "max_dd_duration_bars": 1264,
+      "sharpe": 0.006458469682040616,
+      "sortino": 0.001455997485458528,
+      "calmar": -0.017276083226006347,
+      "exposure": 0.010394374808926934,
+      "avg_bars_held": 4.857142857142857,
+      "total_fees": 2.5456786572267998,
+      "total_funding": -0.5440626390500001,
+      "exit_reasons": {
+        "signal": 6,
+        "target": 1
+      }
+    }
+  },
+  {
+    "strategy": "bollinger_breakout",
+    "deploy_params": {
+      "period": 26,
+      "recent": 3,
+      "squeeze_lookback": 60,
+      "squeeze_q": 0.2,
+      "std": 2.0
+    },
+    "deploy_engine": {
+      "atr_stop_mult": 1.5,
+      "reward_risk": 1.8,
+      "use_trailing": true
+    },
+    "oos_score": 0.027484766476262343,
+    "oos_return_mean": 0.007218321382341519,
+    "n_folds": 4,
+    "full_sample_metrics": {
+      "n_trades": 12,
+      "total_return": 0.01926100920719853,
+      "final_equity": 1019.2610092071985,
+      "cagr": 0.012854935280603774,
+      "win_rate": 0.3333333333333333,
+      "profit_factor": 1.0928946553167365,
+      "expectancy": 1.605084100599887,
+      "expectancy_r": 0.0024209401890281186,
+      "avg_win": 56.650874979782884,
+      "avg_loss": -25.917811338991612,
+      "payoff": 2.185789310633473,
+      "max_drawdown": 0.1022732423782684,
+      "max_dd_duration_bars": 1785,
+      "sharpe": 0.17015759229718572,
+      "sortino": 0.04642849389930537,
+      "calmar": 0.12569206746236164,
+      "exposure": 0.024457352491592785,
+      "avg_bars_held": 6.666666666666667,
+      "total_fees": 5.76499398619405,
+      "total_funding": -2.0522834875048,
+      "exit_reasons": {
+        "signal": 5,
+        "stop": 3,
+        "target": 4
+      }
+    }
+  }
+]

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Tradewind — signals</title>
+<style>
+  :root{--bg:#0b0e14;--card:#141925;--card2:#1b2130;--bd:#283041;--fg:#e6edf3;--mut:#8b949e;
+        --grn:#3fb950;--red:#f85149;--amb:#d29922;--accent:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  a{color:var(--accent)}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;
+         border-bottom:1px solid var(--bd);background:var(--card)}
+  header h1{font-size:17px;margin:0;letter-spacing:.5px} header h1 b{color:var(--accent)}
+  .pill{font-size:11px;color:var(--mut);background:var(--card2);border:1px solid var(--bd);border-radius:20px;padding:2px 10px}
+  .pill.badge{color:var(--accent);border-color:#234}
+  .spacer{flex:1}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--mut)}
+  .dot.live{background:var(--grn);box-shadow:0 0 7px var(--grn)}
+  main{padding:18px 22px;max-width:1240px;margin:0 auto}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin:22px 0 9px}
+  h2:first-child{margin-top:0}
+  .stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .stat{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:13px 15px}
+  .stat .lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+  .stat .val{font-size:24px;font-weight:600;margin-top:3px}
+  .stat .sub{font-size:12px;color:var(--mut);margin-top:2px}
+  .bar{height:7px;border-radius:4px;background:var(--card2);overflow:hidden;margin-top:9px;border:1px solid var(--bd)}
+  .bar > i{display:block;height:100%;border-radius:4px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:right;padding:8px 11px;border-bottom:1px solid var(--bd);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--mut);font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;
+           background:var(--card2);position:sticky;top:0}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--card2)}
+  .tag{font-size:10.5px;padding:1px 8px;border-radius:10px;border:1px solid var(--bd);font-weight:600}
+  .tag.long{color:var(--grn);border-color:#1f5e2e;background:#0f2417}
+  .tag.short{color:var(--red);border-color:#6e2420;background:#260f10}
+  .tag.flat{color:var(--mut)}
+  .grn{color:var(--grn)} .red{color:var(--red)} .mut{color:var(--mut)} .amb{color:var(--amb)}
+  .size{font-weight:600} .size .n{color:var(--mut);font-weight:400;font-size:11px}
+  .pairs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(232px,1fr))}
+  .pcard{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:13px 15px;cursor:pointer;transition:.12s}
+  .pcard:hover{border-color:var(--accent)} .pcard.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .pcard .top{display:flex;justify-content:space-between;align-items:baseline}
+  .pcard .sym{font-size:16px;font-weight:700} .pcard .strat{font-size:10.5px;color:var(--mut)}
+  .pcard .px{font-size:15px}
+  .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}
+  .kv span:first-child{color:var(--mut)}
+  .posbox{margin-top:9px;padding-top:9px;border-top:1px solid var(--bd);font-size:12px}
+  canvas{width:100%;height:160px;display:block;padding:6px}
+  .scroll{max-height:300px;overflow:auto}
+  .empty{color:var(--mut);padding:14px;text-align:center}
+  .pcard.empty-card{cursor:default}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>btc</b>Scalp <span class="mut">signals</span></h1>
+  <span class="pill badge" id="p-wallet">—</span>
+  <span class="pill" id="p-tf">—</span>
+  <span class="pill" id="p-risk">—</span>
+  <span class="spacer"></span>
+  <span class="pill"><span class="dot" id="livedot"></span><span id="p-upd">—</span></span>
+</header>
+<main>
+  <h2>Portfolio</h2>
+  <div class="stats" id="stats"></div>
+
+  <h2>Open positions</h2>
+  <div class="card"><div class="scroll"><table id="pos"><thead><tr>
+    <th>Pair</th><th>Side</th><th>Size</th><th>Notional</th><th>Lev</th>
+    <th>Entry</th><th>Current</th><th>Stop</th><th>Take-profit</th><th>Risk</th><th>uPnL</th>
+  </tr></thead><tbody></tbody></table></div></div>
+
+  <h2>Pairs</h2>
+  <div class="pairs" id="pairs"></div>
+
+  <h2>Equity — <span id="chart-sym" style="color:var(--accent)">—</span></h2>
+  <div class="card"><canvas id="chart"></canvas></div>
+
+  <h2>Recent signals</h2>
+  <div class="card"><div class="scroll"><table id="sig"><thead><tr>
+    <th>Time</th><th>Pair</th><th>Type</th><th>Side</th><th>Price</th><th>Size</th><th>Stop</th><th>TP</th><th>PnL</th>
+  </tr></thead><tbody></tbody></table></div></div>
+
+  <h2>Closed trades</h2>
+  <div class="card"><div class="scroll"><table id="trd"><thead><tr>
+    <th>Opened</th><th>Pair</th><th>Side</th><th>Size</th><th>Entry</th><th>Exit</th><th>Reason</th><th>PnL</th>
+  </tr></thead><tbody></tbody></table></div></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const usd=(v,d=0)=>v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:0});
+const px=v=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:Number(v)<10?4:(Number(v)<1000?2:1)});
+const qtyf=v=>v==null?'—':Number(v).toLocaleString(undefined,{maximumFractionDigits:Number(v)<1?5:(Number(v)<100?3:2)});
+const cls=v=>v>0?'grn':(v<0?'red':'');
+const side=s=>`<span class="tag ${s>0?'long':'short'}">${s>0?'LONG':'SHORT'}</span>`;
+const sym=s=>(s||'').split('/')[0];
+const tfmt=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+let SEL=null;
+async function get(u){try{const r=await fetch(u);return await r.json();}catch(e){return null;}}
+
+async function refresh(){
+  const st=await get('/api/state'); if(!st)return;
+  $('p-wallet').textContent=(st.shared_wallet?'shared wallet':'per-pair')+' · '+(st.strategy?'multi':'');
+  $('p-tf').textContent=(st.mode||'')+' / '+(st.timeframe||'');
+  $('p-risk').textContent='risk '+(st.risk_pct??'?')+'%';
+  let newest=null;(st.pairs||[]).forEach(p=>{const u=p.agent&&p.agent.updated;if(u&&(!newest||u>newest))newest=u;});
+  $('p-upd').textContent=newest?tfmt(newest):'no data yet';
+  $('livedot').className='dot'+(newest&&(Date.now()-new Date(newest))<2*3600*1000?' live':'');
+
+  const pf=st.portfolio||{};
+  const lev=pf.leverage_used||0, maxlev=pf.max_leverage||4, fillpct=Math.min(lev/maxlev*100,100);
+  const levcol=lev/maxlev>0.95?'var(--red)':(lev/maxlev>0.75?'var(--amb)':'var(--grn)');
+  const retpct=st.starting_equity?((pf.equity/st.starting_equity-1)*100):null;
+  $('stats').innerHTML=`
+    <div class="stat"><div class="lbl">Wallet equity</div><div class="val">${usd(pf.equity)}</div>
+      <div class="sub ${cls(retpct)}">${retpct==null?'':(retpct>=0?'+':'')+retpct.toFixed(1)+'% all-time'}</div></div>
+    <div class="stat"><div class="lbl">Total PnL</div><div class="val ${cls(pf.total_pnl)}">${usd(pf.total_pnl,2)}</div>
+      <div class="sub">${pf.open_positions} open · ${pf.n_pairs} pairs</div></div>
+    <div class="stat"><div class="lbl">Exposure</div><div class="val">${lev.toFixed(2)}x <span class="mut" style="font-size:14px">/ ${maxlev}x</span></div>
+      <div class="bar"><i style="width:${fillpct}%;background:${levcol}"></i></div>
+      <div class="sub">${usd(pf.open_notional)} open notional</div></div>`;
+
+  // open positions table (the key view: SIZE)
+  const ops=(st.pairs||[]).filter(p=>p.open_position).map(p=>p.open_position);
+  $('pos').querySelector('tbody').innerHTML = ops.length ? ops.map(o=>`<tr>
+    <td><b>${sym(o.symbol)}</b></td><td>${side(o.side)}</td>
+    <td class="size">${qtyf(o.qty)} <span class="n">${sym(o.symbol)}</span></td>
+    <td class="size">${usd(o.current_notional||o.notional)}</td>
+    <td>${o.leverage||1}x</td>
+    <td>${px(o.entry_price)}</td><td>${px(o.current_price)}</td>
+    <td class="mut">${px(o.stop)}</td><td class="mut">${px(o.take_profit)}</td>
+    <td class="mut">${usd(o.risk_amount)}</td>
+    <td class="${cls(o.unrealized)}"><b>${usd(o.unrealized,2)}</b></td></tr>`).join('')
+    : '<tr><td colspan="11" class="empty">No open positions — waiting for signals.</td></tr>';
+
+  // pair cards
+  if(!SEL&&st.pairs&&st.pairs.length)SEL=st.pairs[0].symbol;
+  $('pairs').innerHTML=(st.pairs||[]).map(p=>{
+    const a=p.agent||{},s=p.stats||{},o=p.open_position;
+    const sg=a.signal||'—';
+    let box=`<div class="posbox mut">Flat — ${sg==='—'?'no signal yet':'signal: '+sg}</div>`;
+    if(o) box=`<div class="posbox">${side(o.side)} <span class="size">${qtyf(o.qty)} ${sym(o.symbol)}</span>
+       <span class="mut">(${usd(o.current_notional||o.notional)}, ${o.leverage||1}x)</span>
+       · uPnL <b class="${cls(o.unrealized)}">${usd(o.unrealized,2)}</b><br>
+       <span class="mut">entry ${px(o.entry_price)} · stop ${px(o.stop)} · tp ${px(o.take_profit)}</span></div>`;
+    return `<div class="pcard ${p.symbol===SEL?'sel':''}" data-sym="${p.symbol}">
+      <div class="top"><span><span class="sym">${sym(p.symbol)}</span> <span class="strat">${(p.stats&&p.symbol)?(a.strategy||''):''}</span></span><span class="px">${px(a.price)}</span></div>
+      <div class="kv"><span>strategy</span><b>${a.strategy||'—'}</b></div>
+      <div class="kv"><span>PnL</span><b class="${cls(s.total_pnl)}">${usd(s.total_pnl,2)}</b></div>
+      <div class="kv"><span>trades · win</span><b>${s.closed_trades} · ${(s.win_rate*100||0).toFixed(0)}%</b></div>
+      ${box}</div>`;
+  }).join('')||'<div class="pcard empty-card empty">No pairs configured.</div>';
+  document.querySelectorAll('.pcard[data-sym]').forEach(el=>el.onclick=()=>{SEL=el.dataset.sym;refresh();});
+
+  $('chart-sym').textContent=sym(SEL);
+  const eq=await get('/api/equity?symbol='+encodeURIComponent(SEL||''));
+  drawChart((eq||[]).map(p=>p.equity));
+  renderSignals(await get('/api/signals')||[]);
+  renderTrades(await get('/api/trades')||[]);
+}
+function renderSignals(rows){
+  $('sig').querySelector('tbody').innerHTML=rows.length?rows.map(s=>`<tr>
+    <td>${tfmt(s.created_at)}</td><td>${sym(s.symbol)}</td>
+    <td>${s.kind==='ENTRY'?'📈 ENTRY':'🏁 EXIT'}</td><td>${s.side?side(s.side):'—'}</td>
+    <td>${px(s.price)}</td>
+    <td class="size">${s.qty?qtyf(s.qty):'—'}${s.notional?` <span class="n">${usd(s.notional)}</span>`:''}</td>
+    <td class="mut">${px(s.stop)}</td><td class="mut">${px(s.take_profit)}</td>
+    <td class="${cls(s.pnl)}">${s.pnl==null?'—':usd(s.pnl,2)}</td></tr>`).join('')
+    :'<tr><td colspan="9" class="empty">No signals yet.</td></tr>';
+}
+function renderTrades(rows){
+  $('trd').querySelector('tbody').innerHTML=rows.length?rows.map(t=>`<tr>
+    <td>${tfmt(t.opened_at)}</td><td>${sym(t.symbol)}</td><td>${side(t.side)}</td>
+    <td class="size">${qtyf(t.qty)}${t.notional?` <span class="n">${usd(t.notional)}</span>`:''}</td>
+    <td>${px(t.entry_price)}</td><td>${px(t.exit_price)}</td>
+    <td class="mut">${t.exit_reason||''}</td><td class="${cls(t.pnl)}">${usd(t.pnl,2)}</td></tr>`).join('')
+    :'<tr><td colspan="8" class="empty">No closed trades yet.</td></tr>';
+}
+function drawChart(data){
+  const c=$('chart'),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=160;
+  c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+  if(!data||data.length<2){x.fillStyle='#8b949e';x.font='13px monospace';x.fillText('No equity data yet.',12,80);return;}
+  const mn=Math.min(...data),mx=Math.max(...data),pad=10;
+  const X=i=>pad+i*(w-2*pad)/(data.length-1),Y=v=>h-pad-(v-mn)/((mx-mn)||1)*(h-2*pad);
+  const col=data[data.length-1]>=data[0]?'#3fb950':'#f85149';
+  x.beginPath();data.forEach((v,i)=>{i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v));});
+  x.strokeStyle=col;x.lineWidth=2;x.stroke();
+  x.lineTo(X(data.length-1),h-pad);x.lineTo(X(0),h-pad);x.closePath();x.fillStyle=col+'1f';x.fill();
+}
+refresh();setInterval(refresh,5000);
+</script>
+</body>
+</html>
